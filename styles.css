@@ -48,3 +48,15 @@ input,select,textarea{max-width:100%;min-width:0}
 .slide-left{animation:heroLeft .35s ease}.slide-right{animation:heroRight .35s ease}@keyframes heroLeft{from{opacity:.3;transform:translateX(24px)}to{opacity:1;transform:none}}@keyframes heroRight{from{opacity:.3;transform:translateX(-24px)}to{opacity:1;transform:none}}
 .community-box{margin-top:25px;padding-top:18px;border-top:1px solid var(--line)}.community-box textarea{width:100%;min-height:75px;margin:8px 0}.comment{padding:12px 0;border-bottom:1px solid var(--line)}.comment b{font-size:12px}.comment small{display:block;color:var(--muted);font-size:10px;margin-top:3px}.comment p{margin:7px 0}.community-box [role=status]{font-size:11px;color:var(--blue)}
 @media(max-width:600px){.hero-arrow{width:34px;height:34px;font-size:23px}.hero-prev{left:7px}.hero-next{right:7px}.hero-copy-inner{padding:0 15px}}
+
+
+/* Series season and episode selector */
+.series-episodes{margin:18px 0;padding:14px;border:1px solid var(--line,#2a3b4a);border-radius:12px;background:rgba(20,35,48,.55)}
+.episode-select-label{display:flex;align-items:center;gap:10px;margin-bottom:12px;font-weight:700}
+.episode-select-label select{background:#101b27;color:inherit;border:1px solid #365064;border-radius:8px;padding:9px}
+.episode-choices{display:flex;flex-wrap:wrap;gap:8px}
+.episode-choice{background:#172b38;color:inherit;border:1px solid #365064;border-radius:9px;padding:9px 12px;cursor:pointer}
+.episode-choice:hover,.episode-choice:focus-visible{border-color:#45e5d0;outline:none}
+#episodePlayer{margin:14px 0}
+#episodePlayer h3{font-size:15px;margin:10px 0}
+.novocain-player{display:block;width:100%;max-height:65vh;background:#000;border-radius:12px;margin-top:14px}
