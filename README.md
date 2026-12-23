@@ -1,48 +1,29 @@
-# NOVOCAIN — Supabase-connected build
+# NOVOCAIN — Supabase-powered movie and series platform
 
-## Connected features
-- Supabase email/password sign-up, sign-in and sign-out.
-- Supabase `titles` catalogue and shared watchlists.
-- Admin-only title management and artwork uploads to the `novocain-artwork` bucket.
-- Public demo titles remain as sample content; records added by an admin are shared from Supabase.
+## Included
+- Guest browsing, email/password sign-up and sign-in, and logout.
+- Supabase-backed movie/series catalogue and user watchlists.
+- Admin-only content studio: create, edit, delete titles; upload/replace poster and backdrop artwork; add authorised video URLs or upload supported video files.
+- Admin analytics page for catalogue counts and readiness checks. View, download, and visitor metrics are labelled as not configured until event tracking is added.
+- Admin Community Manager page for reviewing, approving, hiding, and deleting community messages after the optional SQL setup is run.
+- Responsive layout and PWA install/offline app shell.
 
-## Configuration
-`supabase.js` contains the project URL and browser publishable key. The publishable key is expected to be visible in a browser; never add a Supabase `service_role` or secret key to this project.
+## Supabase configuration
+`supabase.js` contains the project URL and browser publishable key. Publishable keys are intended for browser use. Never put a `sb_secret_` key or `service_role` key in this project.
 
-## Make your account an admin
-1. Create your account through `auth.html` and confirm your email if confirmation is enabled.
-2. In Supabase SQL Editor, run this command, replacing the email with the exact email you registered with:
+## Required database setup
+This build expects the existing `profiles`, `titles`, and `watchlists` tables and the `public.is_admin()` function from the earlier NOVOCAIN database setup. Keep Row Level Security enabled. Admin pages verify the signed-in profile role before rendering protected data.
 
-```sql
-update public.profiles p
-set role = 'admin'
-from auth.users u
-where p.id = u.id
-and lower(u.email) = lower('YOUR-REGISTERED-EMAIL');
-```
-3. Sign out and sign in again. Admin pages read the role from the protected `profiles` table. Do not let public users update their own role.
+1. Run `SUPABASE_VIDEO_STORAGE_SETUP.sql` if you want admin video uploads.
+2. Run `SUPABASE_COMMUNITY_SETUP.sql` if you want to use Community Manager.
+3. In Supabase Authentication → URL Configuration, add the deployed site URL and its auth redirect URL.
+4. Register the intended admin account, then assign its `profiles.role` to `admin` from Supabase SQL Editor. Never let public users update their own role.
 
-## Notes / limitations
-- The current database has catalogue records, artwork URLs, basic series season metadata and user watchlists. Detailed episodes, real visitor analytics, playback/view/download tracking and video hosting are not implemented yet.
-- Video files are not uploaded. Only artwork goes to Supabase Storage. Use only media you own or are authorised to distribute.
-- Demo catalogue titles are static sample data, not database records.
-- Host all files together on GitHub Pages or another static host. If using GitHub Pages, add the deployed site URL under Supabase Authentication → URL Configuration → Redirect URLs.
-- Supabase Row Level Security must remain enabled. Do not disable policies to fix client errors.
+## Video and copyright notes
+Video upload is limited by the Supabase project plan and bucket limits. Use only media you own or are licensed to distribute. Public storage URLs can be accessed by anyone who has the URL. The HTML5 player supports direct browser-compatible media URLs such as MP4/WebM; third-party streaming pages are not guaranteed to play inline.
 
+## Analytics limits
+The analytics page currently reports database catalogue totals and content completeness. Actual visitor, playback, download, and install metrics require event collection and are not presented as real until that backend is implemented.
 
-## Install NOVOCAIN on Android (PWA)
-- Deploy the contents of this folder to the root of an HTTPS website (GitHub Pages works).
-- Open the website in Chrome on Android. Use the browser menu and choose **Install app** or **Add to Home screen**.
-- The app opens in standalone mode with its own NOVOCAIN icon. The service worker caches the app shell for basic offline loading; Supabase account and catalogue operations still require internet.
-- If Chrome does not show Install app immediately, reload the deployed site and check the browser menu.
-
-## Admin video uploads and editing
-
-1. Run `SUPABASE_VIDEO_STORAGE_SETUP.sql` once in the Supabase SQL Editor. It creates the `novocain-videos` bucket and policies: public playback, admin-only upload/update/delete.
-2. Sign in with the account whose `profiles.role` is `admin`.
-3. Open `admin.html`. Add a movie or series, select poster/backdrop, and choose an authorised MP4/WebM/QuickTime video file. The admin page uploads files to Supabase Storage and saves the public playback URL in `titles.video_reference`.
-4. Use **Edit** beside an existing title to change its metadata or replace its artwork/video. Leave file inputs empty to keep existing assets.
-
-The SQL sets a 500 MiB per-object limit. Actual upload availability and bandwidth depend on the Supabase plan and project limits. For larger videos, use a dedicated video host and paste its authorised playback URL into the video reference field. Public playback URLs are accessible to anyone who has them; do not upload private material. Only upload and stream content you own or are licensed to distribute.
-
-The current admin editor writes the existing `titles` schema. Series season information is stored as JSON metadata; per-episode video management is not yet implemented.
+## Deploy
+Upload the contents of the `NOVOCAIN` folder to the root of an HTTPS static host such as GitHub Pages. After deployment, update Supabase Auth redirect URLs to match that exact domain. On Android Chrome, use the browser menu and choose Install app / Add to Home screen.

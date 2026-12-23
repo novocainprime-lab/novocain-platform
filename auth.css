@@ -6,3 +6,5 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 .auth-card{width:100%;max-width:460px;min-width:0}
 .auth-card input{max-width:100%;min-width:0}
 @media(max-width:420px){.auth-card{padding:22px 16px;border-radius:16px}.auth-card h1{font-size:26px}.auth-shell{padding:16px 10px}}
+
+.form-success{color:#42cfae;font-size:12px;line-height:1.5;margin:12px 0}

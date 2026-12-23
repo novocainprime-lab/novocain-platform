@@ -1,8 +1,8 @@
-const CACHE_NAME = 'novocain-shell-v1';
+const CACHE_NAME = 'novocain-shell-v2';
 const APP_SHELL = [
-  './', './index.html', './auth.html', './admin.html', './analysis.html',
+  './', './index.html', './auth.html', './admin.html', './analysis.html', './com.html',
   './styles.css', './admin.css', './auth.css', './analysis.css',
-  './app.js', './auth.js', './admin.js', './analysis.js', './access.js',
+  './app.js', './auth.js', './admin.js', './analysis.js', './com.js', './access.js',
   './supabase.js', './manifest.webmanifest', './icons/novocain.svg'
 ];
 self.addEventListener('install', event => {
