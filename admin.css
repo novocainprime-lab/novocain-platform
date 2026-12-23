@@ -40,3 +40,9 @@ input,select,textarea{max-width:100%;min-width:0}
  footer{padding:20px 12px;overflow-wrap:anywhere}
 }
 .row-actions{display:flex;gap:8px;flex-wrap:wrap}.row-actions button{border:1px solid #31505b;background:#142630;color:#e8f7fa;border-radius:9px;padding:8px 12px;cursor:pointer}.row-actions button[data-delete]{border-color:#78404a;color:#ffb9c1}.saved-row{gap:12px;align-items:center}
+
+/* Episode manager and mobile-friendly controls */
+#episodeManager{scroll-margin-top:90px}
+#episodeManager .form-actions{margin-bottom:16px}
+.field:focus-visible,.btn:focus-visible,.tab:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+@media(max-width:650px){.admin-nav nav{overflow:visible}.saved-row{align-items:flex-start}}

@@ -15,5 +15,38 @@ function fillForm(t){setKind(t.type);$('title').value=t.title||'';$('tagline').v
 async function renderSaved(){const {data,error}=await db.from('titles').select('*').order('created_at',{ascending:false});if(error){$('savedList').textContent=error.message;return;}window.novocainTitles=data||[];$('savedList').innerHTML=data?.length?data.map(t=>`<div class="saved-row"><div><strong>${safe(t.title)}</strong><small>${safe(t.type)} · ${safe(t.year||'Year unknown')} · ${safe(t.genre||'No genre')}</small></div><div class="row-actions"><button type="button" data-edit="${t.id}">Edit</button><button type="button" data-delete="${t.id}">Delete</button></div></div>`).join(''):'<p class="muted">No catalogue records yet.</p>';}
 $('savedList').addEventListener('click',async e=>{const edit=e.target.closest('[data-edit]');if(edit){const t=window.novocainTitles.find(x=>String(x.id)===edit.dataset.edit);if(t){editingId=t.id;fillForm(t);$('contentForm').querySelector('[type=submit]').textContent='Update content ↗';}return;}const del=e.target.closest('[data-delete]');if(!del)return;if(!confirm('Delete this catalogue record?'))return;const {error}=await db.from('titles').delete().eq('id',Number(del.dataset.delete));if(error)alert('Delete denied: '+error.message);else{alert('Title deleted successfully.');renderSaved();}});
 $('contentForm').addEventListener('reset',()=>{editingId=null;setTimeout(()=>{$('contentForm').querySelector('[type=submit]').innerHTML='Save content details <span>↗</span>';},0)});
-$('contentForm').addEventListener('submit',async e=>{e.preventDefault();const btn=$('contentForm').querySelector('[type=submit]');btn.disabled=true;try{const poster=await upload('novocain-artwork',$('poster').files[0],'posters');const backdrop=await upload('novocain-artwork',$('backdrop').files[0],'backdrops');const video=await upload('novocain-videos',$('videoFile').files[0],'videos');const row=readForm();if(poster)row.poster=poster;if(backdrop)row.backdrop=backdrop;if(video)row.video_reference=video;if(editingId){const {error}=await db.from('titles').update(row).eq('id',editingId);if(error)throw error;alert('NOVOCAIN title updated.');}else{const {error}=await db.from('titles').insert(row);if(error)throw error;alert('NOVOCAIN title published.');}editingId=null;$('contentForm').reset();$('posterPreview').classList.add('hidden');$('backdropPreview').classList.add('hidden');$('descCount').textContent='0 / 500';$('videoInfo').textContent='No video selected.';btn.innerHTML='Save content details <span>↗</span>';await renderSaved();}catch(err){alert('Could not save: '+(err.message||err));}finally{btn.disabled=false;}});
-window.NOVOCAIN_READY.then(user=>{if(user?.role==='admin')renderSaved();});
+$('contentForm').addEventListener('submit',async e=>{e.preventDefault();const btn=$('contentForm').querySelector('[type=submit]');btn.disabled=true;try{const poster=await upload('novocain-artwork',$('poster').files[0],'posters');const backdrop=await upload('novocain-artwork',$('backdrop').files[0],'backdrops');const video=await upload('novocain-videos',$('videoFile').files[0],'videos');const row=readForm();if(poster)row.poster=poster;if(backdrop)row.backdrop=backdrop;if(video)row.video_reference=video;if(editingId){const {error}=await db.from('titles').update(row).eq('id',editingId);if(error)throw error;alert('NOVOCAIN title updated.');}else{const {error}=await db.from('titles').insert(row);if(error)throw error;alert('NOVOCAIN title published.');}editingId=null;$('contentForm').reset();$('posterPreview').classList.add('hidden');$('backdropPreview').classList.add('hidden');$('descCount').textContent='0 / 500';$('videoInfo').textContent='No video selected.';btn.innerHTML='Save content details <span>↗</span>';await renderSaved();await refreshEpisodeSeries();}catch(err){alert('Could not save: '+(err.message||err));}finally{btn.disabled=false;}});
+window.NOVOCAIN_READY.then(user=>{if(user?.role==='admin'){renderSaved();refreshEpisodeSeries();}});
+
+
+/* Series episode manager */
+async function refreshEpisodeSeries(){
+ const {data,error}=await db.from('titles').select('id,title,season').eq('type','Series').order('title');
+ const select=$('episodeSeries');if(!select)return;
+ if(error){select.innerHTML='<option value="">Could not load series</option>';return;}
+ const current=select.value;
+ select.innerHTML='<option value="">Select a saved series</option>'+(data||[]).map(t=>'<option value="'+t.id+'">'+safe(t.title)+'</option>').join('');
+ if((data||[]).some(t=>String(t.id)===current))select.value=current;
+}
+async function renderEpisodes(){
+ const seriesId=Number($('episodeSeries')?.value);
+ if(!seriesId){$('episodeList').innerHTML='<p class="muted">Choose a series to view its episodes.</p>';return;}
+ const {data,error}=await db.from('episodes').select('*').eq('series_id',seriesId).order('season_number').order('episode_number');
+ if(error){$('episodeList').textContent='Episode list unavailable: '+error.message;return;}
+ $('episodeList').innerHTML=data?.length?data.map(ep=>'<div class="saved-row"><div><strong>S'+ep.season_number+' · E'+ep.episode_number+' — '+safe(ep.title)+'</strong><small>'+(ep.video_url?'Playback attached':'No playback URL')+'</small></div><div class="row-actions"><button type="button" data-episode-delete="'+ep.id+'">Delete</button></div></div>').join(''):'<p class="muted">No episodes added to this series yet.</p>';
+}
+$('episodeSeries')?.addEventListener('change',renderEpisodes);
+$('saveEpisode')?.addEventListener('click',async()=>{
+ const seriesId=Number($('episodeSeries').value),season=Number($('episodeSeason').value),number=Number($('episodeNumber').value),title=$('episodeTitle').value.trim(),file=$('episodeFile').files[0],url=$('episodeUrl').value.trim(),btn=$('saveEpisode');
+ if(!seriesId||season<1||number<1||!title||(!file&&!url)){alert('Choose a series, season, episode number, title, and a video file or playback URL.');return;}
+ if(url&&!/^https:\/\//i.test(url)){alert('Use a secure https:// playback URL.');return;}
+ btn.disabled=true;try{
+  const {data:series,error:seriesError}=await db.from('titles').select('id').eq('id',seriesId).eq('type','Series').single();if(seriesError||!series)throw seriesError||new Error('Series not found.');
+  let videoUrl=url||null;
+  if(file)videoUrl=await upload('novocain-videos',file,'series/'+seriesId+'/season-'+season);
+  const {error}=await db.from('episodes').upsert({series_id:seriesId,season_number:season,episode_number:number,title,video_url:videoUrl,published:true},{onConflict:'series_id,season_number,episode_number'});
+  if(error)throw error;
+  $('episodeTitle').value='';$('episodeUrl').value='';$('episodeFile').value='';alert('Episode saved.');await renderEpisodes();
+ }catch(err){alert('Could not save episode: '+(err.message||err));}finally{btn.disabled=false;}
+});
+$('episodeList')?.addEventListener('click',async e=>{const b=e.target.closest('[data-episode-delete]');if(!b)return;if(!confirm('Delete this episode record?'))return;const {error}=await db.from('episodes').delete().eq('id',Number(b.dataset.episodeDelete));if(error)alert('Delete denied: '+error.message);else renderEpisodes();});
