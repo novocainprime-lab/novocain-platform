@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NOVOCAIN — Discover Stories</title><link rel="stylesheet" href="styles.css">
+<meta name="theme-color" content="#101820">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icons/novocain.svg">
+<link rel="apple-touch-icon" href="icons/novocain.svg">
+</head>
+<body>
+<header class="nav">
+  <a class="brand" href="index.html"><b>N</b> NOVOCAIN</a>
+  <nav><a class="current" href="index.html">Discover</a><a href="#movies">Movies</a><a href="#series">Series</a><a href="#my-list">My List</a></nav>
+  <div class="nav-right"><button class="ghost" id="themeBtn" title="Toggle theme">◐</button><div class="account-area" data-auth-area></div></div>
+</header>
+<main>
+<section class="hero">
+ <div class="hero-inner"><p class="eyebrow">YOUR ENTERTAINMENT UNIVERSE</p><h1>Stories that<br><span>stay with you.</span></h1>
+ <p class="muted hero-copy">Discover movies and series worth talking about. Your next favourite story starts here.</p>
+ <a class="btn primary" href="#movies">Explore library <span>↗</span></a></div>
+ <div class="hero-orb"><div class="orb-letter">N</div><div class="orb-caption">NOVOCAIN ORIGINAL EXPERIENCE</div></div>
+</section>
+<section class="section" id="movies"><div class="section-head"><div><p class="eyebrow">PICK YOUR NEXT WATCH</p><h2>Featured <span>movies</span></h2></div><input class="search" id="search" placeholder="Search the library…"></div><div id="catalogue" class="cards"></div></section>
+<section class="section" id="series"><div class="section-head"><div><p class="eyebrow">BIGGER STORIES</p><h2>TV <span>series</span></h2></div></div><div id="seriesGrid" class="cards"></div></section>
+<section class="section" id="my-list"><div class="section-head"><div><p class="eyebrow">SAVE FOR LATER</p><h2>My <span>watchlist</span></h2></div></div><div id="watchlist" class="cards"><p class="muted">Your saved titles will appear here.</p></div></section>
+</main>
+<footer><a class="brand" href="index.html"><b>N</b> NOVOCAIN</a><p class="muted">A home for stories worth discovering.</p><small>© NOVOCAIN · Demo catalogue</small></footer>
+<dialog id="detail"><button class="dialog-close" id="closeDetail">×</button><div id="detailBody"></div></dialog>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase.js"></script><script src="access.js"></script><script src="app.js"></script>
+<script src="pwa.js"></script>
+</body></html>

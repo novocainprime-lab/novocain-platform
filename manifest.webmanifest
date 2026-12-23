@@ -1,0 +1,15 @@
+{
+  "id": "./",
+  "name": "NOVOCAIN",
+  "short_name": "NOVOCAIN",
+  "description": "Discover movies and series worth talking about.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#101820",
+  "theme_color": "#101820",
+  "icons": [
+    { "src": "icons/novocain.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
