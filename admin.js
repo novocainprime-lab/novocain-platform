@@ -84,6 +84,7 @@ $('saveEpisode')?.addEventListener('click',async()=>{
     bar.value=value;percent.textContent=value+'%';status.textContent=value===100?'Upload complete. Saving episode…':'Uploading episode video…';
     details.textContent=(loaded/1024/1024).toFixed(1)+' MB of '+(total/1024/1024).toFixed(1)+' MB';
    });
+   videoUrl=bunnyVideo.playbackUrl;
   }
   const {error}=await db.from('episodes').upsert({series_id:seriesId,season_number:season,episode_number:number,title,video_url:videoUrl,published:true},{onConflict:'series_id,season_number,episode_number'});
   if(error)throw error;
